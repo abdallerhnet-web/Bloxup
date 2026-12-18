@@ -8,7 +8,7 @@ with sync_playwright() as pw:
     br=pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox']);ctx=br.new_context(viewport={'width':960,'height':540});pg=ctx.new_page()
     errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.route('**/*',lambda r:r.fulfill(body=STUB,content_type='application/javascript') if 'phaser' in r.request.url else (r.continue_() if r.request.url.startswith('file://') else r.abort()))
-    pg.goto('file://'+os.path.join(ROOT,'Index.html'));pg.wait_for_timeout(200)
+    pg.goto('file://'+os.path.join(ROOT,'index.html'));pg.wait_for_timeout(200)
     pg.evaluate('save.un=8')
     for i in range(8):
         r=pg.evaluate('''(i)=>{go({story:1,i});const out={};let t=0;const p=S.p;p.safe=1e9;

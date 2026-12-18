@@ -4,7 +4,7 @@ import sys,json,os
 from playwright.sync_api import sync_playwright
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STUB=open(os.path.join(ROOT,'tests','phaser-stub.js')).read()
-URL='file://'+os.path.join(ROOT,'Index.html')
+URL='file://'+os.path.join(ROOT,'index.html')
 results=[];errors=[]
 def check(name,ok,detail=''):
     results.append((name,bool(ok),detail));print(('PASS ' if ok else 'FAIL ')+name+(' -> '+str(detail) if (detail and not ok) else ''),flush=True)

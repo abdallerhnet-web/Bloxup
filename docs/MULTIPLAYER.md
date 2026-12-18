@@ -12,7 +12,7 @@ Everything below is what is needed before anything may be called multiplayer. No
 
 ## 2. Player synchronisation
 - Fixed server tick (e.g. 30 Hz). Clients send input state (move, aim angle, fire, jump/fly, boost, grenade, shield, weapon, reload), not positions.
-- The simulation in `Index.html` (`step`, `move`, `shoot`, `boom`) is currently coupled to rendering and `Math.random`; it must be extracted into a deterministic shared module with a seeded RNG so server and clients run the same code.
+- The simulation in `index.html` (`step`, `move`, `shoot`, `boom`) is currently coupled to rendering and `Math.random`; it must be extracted into a deterministic shared module with a seeded RNG so server and clients run the same code.
 - Client-side prediction for the local player, snapshot interpolation for others, reconciliation on server correction.
 
 ## 3. Matchmaking
