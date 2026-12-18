@@ -7,6 +7,13 @@
 - **Controls:** keyboard + mouse (A/D move, W fly, Space boost, mouse aim/fire, 1-7 or Q weapon, R reload, G grenade, F shield, E leave vehicle, Esc pause) or touch (stick, fire — drag to aim, jump/fly with double-tap boost, grenade, shield, reload).
 - **Multiplayer:** not implemented; see `docs/MULTIPLAYER.md`.
 
+## Modes
+- **Story** - 8 missions on a mission map; clear one to unlock the next.
+- **Hush Survival** - endless waves on any of maps 1-7, all weapons, best time saved.
+- **Boss Rush** - five bosses in a row, healed a little between each, best count saved.
+- **Bot Battle** - local match against computer bots (not online).
+- **Online Multiplayer** - not built yet; shown as "Coming soon". See `docs/MULTIPLAYER.md`.
+
 ## Tests
 `tests/run.py` runs the real `index.html` in headless Chrome with `tests/phaser-stub.js` standing in for Phaser (menus, saves, all 8 missions, bots, vehicles, touch controls). `tests/soak.py` plays each mission with an AI-driven invulnerable player to look for stalls.
 These prove game *logic* and UI behaviour. They do not render the canvas, so graphics must be checked in a real browser.
