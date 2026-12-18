@@ -82,6 +82,17 @@ button:disabled{opacity:.3}.on{background:#fff;color:#000}
 .hf b{position:absolute;top:-8px;right:-4px;background:#e11;border-radius:50%;width:20px;height:20px;font-size:14px;line-height:20px}
 @media (orientation:landscape){.hm .mb{max-height:none}.hl{left:2%;transform:none;top:50px;height:40%;max-width:50%}.hs{height:58%;max-width:50%}.hb{top:62px;bottom:66px;width:min(46%,420px)}.mb{max-height:none;min-height:0}}
 @media (orientation:portrait){.hs{height:62%;max-width:100%;opacity:.5}.hl{height:24%}.hb{left:12px;right:12px;width:auto;top:32%;bottom:70px}}
+@media (orientation:landscape){
+#m.hm .pill{font-size:max(10px,6.4vh);padding:.4vh 1.4vh}#m.hm .lvl small{font-size:max(8px,3.6vh)}#m.hm .xb{height:max(4px,1.6vh);width:12vh}
+#m.hm .gear{width:max(26px,11vh);height:max(26px,11vh);font-size:max(15px,6.5vh)}
+.hh{top:1.5vh}.hl{top:14vh;height:46vh;left:2%;max-width:46%;transform:none}.hs{height:72vh;max-width:46%}
+.hf{height:max(28px,15vh);bottom:1.5vh;gap:1.5vh}.hm .hf button{font-size:max(10px,5.6vh)!important}
+.hb{top:15vh;bottom:max(34px,19vh);width:min(50%,440px);gap:1.2vh}
+#m.hm .mb{font-size:max(11px,5.6vh);padding:0 1.8vh;border-width:max(1px,.4vh)}#m.hm .mb.main{font-size:max(12px,6.4vh)}#m.hm .mb small{font-size:max(7px,3vh);margin-top:0}
+.hf b{width:max(12px,5vh);height:max(12px,5vh);font-size:max(9px,3.6vh);line-height:max(12px,5vh);top:-1vh}}
+@media (orientation:landscape) and (max-height:300px){
+.hb{width:min(56%,520px);grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,minmax(0,1fr));gap:1.4vh}.hb .mb:first-child{grid-column:1/3}
+#m.hm .mb small{display:none!important}.hl{top:15vh;height:48vh}}
 #m.bgm:not(.home):not(.map){background:linear-gradient(#0e1038,#3b1f63 55%,#ff7b39)}
 #m section button small{display:block;font-size:.62em;font-weight:600;opacity:.85;line-height:1.1}
 #m section button.big{line-height:1.05;padding:8px 14px}
@@ -288,9 +299,9 @@ function menu(){gate();const un=Math.min(8,save.un||1),xp=save.xp||0,lv=1+(xp/15
 const can=['w','l','s'].some(k=>(up[k]||0)<5&&(save.skulls||0)>=150*((up[k]||0)+1));
 const bt=save.bestT?` · BEST ${String(save.bestT/60|0).padStart(2,'0')}:${String(save.bestT%60).padStart(2,'0')}`:'',br=save.bestR?` · BEST ${save.bestR}/5`:'';
 const m=$('#m');m.className='hm';m.onclick=null;m.style.display='block';m.scrollTop=0;
-m.innerHTML=`<img class="hs" src="assets/scene.jpg" alt=""><div class="hh"><div class="pill lvl">LV. ${String(lv).padStart(2,'0')}<span class="xb"><i style="width:${pr/15}%"></i></span><small>XP: ${pr} / 1,500</small></div><div class="pill sk">☠ ${save.skulls||0} SKULLS</div><button class="gear" data-a="set" aria-label="Settings">⚙</button></div><img class="hl" src="assets/title.jpg" alt=""><h1 class="sr">BLOXUP</h1><div class="hb"><button class="mb main" data-a="story"><span class="in"><b>▶ PLAY STORY</b><small>mission ${un} of 8${save.done?' · campaign complete':''}</small></span></button><button class="mbNone" data-a="surv"><span class="in"><b>☠ HUSH SURVIVAL</b><small>How long can you survive?${bt}</small></span></button><button class="mbNone" data-a="rush"><span class="in"><b>♛ BOSS RUSH</b><small>Five bosses in a row${br}</small></span></button><button class="mbNone" data-a="bot"><span class="in"><b>◎ BOT BATTLE</b><small>Local match vs computer bots</small></span></button><button class="mb off" disabled><span class="in"><b>ONLINE MULTIPLAYER</b><small>COMING SOON</small></span></button></div><div class="hf"><button data-a="up">UPGRADES${can?'<b>!</b>':''}</button><button data-a="out">OUTFIT</button><button data-a="rec">RECORDS</button><button data-a="set">SETTINGS</button></div>`;
+m.innerHTML=`<img class="hs" src="assets/scene.jpg" alt=""><div class="hh"><div class="pill lvl">LV. ${String(lv).padStart(2,'0')}<span class="xb"><i style="width:${pr/15}%"></i></span><small>XP: ${pr} / 1,500</small></div><div class="pill sk">☠ ${save.skulls||0} SKULLS</div><button class="gear" data-a="set" aria-label="Settings">⚙</button></div><img class="hl" src="assets/title.jpg" alt=""><h1 class="sr">BLOXUP</h1><div class="hb"><button class="mb main" data-a="story"><span class="in"><b>▶ PLAY STORY</b><small>mission ${un} of 8${save.done?' · campaign complete':''}</small></span></button><button class="mb" data-a="surv"><span class="in"><b>☠ HUSH SURVIVAL</b><small>How long can you survive?${bt}</small></span></button><button class="mb" data-a="rush"><span class="in"><b>♛ BOSS RUSH</b><small>Five bosses in a row${br}</small></span></button><button class="mb" data-a="bot"><span class="in"><b>◎ BOT BATTLE</b><small>Local match vs computer bots</small></span></button><button class="mb off" disabled><span class="in"><b>ONLINE MULTIPLAYER</b><small>COMING SOON</small></span></button></div><div class="hf"><button data-a="up">UPGRADES${can?'<b>!</b>':''}</button><button data-a="out">OUTFIT</button><button data-a="rec">RECORDS</button><button data-a="set">SETTINGS</button></div>`;
 const A={story:storyMap,surv:survSetup,rush:rushSetup,bot:botSetup,up:()=>shop(),out:outfit,rec:records,set:()=>settings(0)};
-m.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{sfx('click');A[b.dataset.a]()})}
+m.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{sfx('click');try{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().catch(()=>{})}catch(e){}A[b.dataset.a]()})}
 const MAPXY=[[90,390],[230,310],[120,205],[285,125],[445,175],[525,305],[660,235],[705,105]];
 function storyMap(){const m=$('#m');m.className='map';m.onclick=null;m.style.display='flex';m.innerHTML='';m.scrollTop=0;
 const pts=MAPXY.map(p=>p.join(',')).join(' ');let g='';
