@@ -1,2 +1,18 @@
-# Bloxup
-Action Game
+# BLOXUP
+2D block-character shooter with rocket shoes. Single file (`Index.html`) built on Phaser 3.80.1 (loaded from a CDN, so it needs internet).
+
+- **Story:** 8 missions, unlocked in order, with a commander boss (3 lives) in the last one.
+- **Bot Battle:** local battle against computer bots (map, bot count, difficulty, time, weapon lock, boss, jets, vehicle). *This is not online multiplayer.*
+- **Progress:** upgrades (weapon, armor, shield), outfits, records. Saved in the browser (`localStorage`).
+- **Controls:** keyboard + mouse (A/D move, W fly, Space boost, mouse aim/fire, 1-7 or Q weapon, R reload, G grenade, F shield, E leave vehicle, Esc pause) or touch (stick, fire — drag to aim, jump/fly with double-tap boost, grenade, shield, reload).
+- **Multiplayer:** not implemented; see `docs/MULTIPLAYER.md`.
+
+## Tests
+`tests/run.py` runs the real `Index.html` in headless Chrome with `tests/phaser-stub.js` standing in for Phaser (menus, saves, all 8 missions, bots, vehicles, touch controls). `tests/soak.py` plays each mission with an AI-driven invulnerable player to look for stalls.
+These prove game *logic* and UI behaviour. They do not render the canvas, so graphics must be checked in a real browser.
+
+```
+python3 tests/run.py
+python3 tests/soak.py
+```
+(needs Python `playwright` and Google Chrome)
