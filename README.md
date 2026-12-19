@@ -23,3 +23,11 @@ python3 tests/run.py
 python3 tests/soak.py
 ```
 (needs Python `playwright` and Google Chrome)
+
+## Credits and licences
+- Game engine: [Phaser 3.80.1](https://phaser.io), MIT licence, loaded from jsDelivr.
+- Font: Barlow Condensed, SIL Open Font License 1.1, loaded from Google Fonts.
+- In-game characters, weapons, maps and effects are drawn by code. Sound effects are generated in the browser. No Roblox logos or official models are used.
+- Menu artwork (`assets/*.jpg`) was generated with ChatGPT image generation by the project owner (AI-generated).
+- Character voice lines (when added) are generated with ElevenLabs from an original designed voice.
+- Full audit: `docs/ASSET_AUDIT.md`.
