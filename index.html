@@ -98,6 +98,8 @@ button:disabled{opacity:.3}.on{background:#fff;color:#000}
 #m.hm:not(.home):not(.map){background:linear-gradient(90deg,#0a0a0a00 0,#0a0a0a00 38%,#0a0a0acc 62%,#0a0a0aee 100%),url(assets/bg_land.jpg) 20% center/cover #0a0a0a}
 .hs,.hl{display:none}.hl2{display:block;position:absolute;left:44%;transform:translateX(-50%);top:2vh;height:33vh;max-width:40%;object-fit:contain;-webkit-mask-image:radial-gradient(ellipse at center,#000 60%,transparent 78%);mask-image:radial-gradient(ellipse at center,#000 60%,transparent 78%)}
 .hb{top:30vh;right:2.5%;width:min(50%,440px)}}
+.hm .rp{position:absolute;left:50%;top:calc(2vh + 33vh);transform:translateX(-50%) skewX(-8deg);z-index:3;background:#000b;border:2px solid #ff8a00;border-radius:6px;padding:3px 14px;font-size:max(11px,3.4vh);color:#fff}.hm .rp[hidden]{display:none}
+@media (orientation:portrait){.hm .rp{top:calc(52px + 24vh)}}
 #m.bgm:not(.home):not(.map){background:linear-gradient(#0e1038,#3b1f63 55%,#ff7b39)}
 #m section button small{display:block;font-size:.62em;font-weight:600;opacity:.85;line-height:1.1}
 #m section button.big{line-height:1.05;padding:8px 14px}
@@ -115,7 +117,7 @@ button:disabled{opacity:.3}.on{background:#fff;color:#000}
 const $=s=>document.querySelector(s),R=Math.random,touch=matchMedia('(pointer:coarse)').matches;
 let save={v:2,un:1,kills:0,wins:0,hat:0};try{const raw=localStorage.sw;if(raw){let d;try{d=JSON.parse(raw)}catch(e){localStorage.sw_backup=raw}
 if(d&&typeof d=='object'){Object.assign(save,d);const num=(x,def,max=1e9)=>Number.isFinite(x)&&x>=0?Math.min(max,Math.floor(x)):def;
-for(const[k,def,max]of[['un',1,8],['kills',0],['wins',0],['hat',0,5],['col',0,4],['skulls',0],['best',0],['bestT',0],['bestR',0,5],['vol',75,100]])if(k in save)save[k]=num(save[k],def,max);
+for(const[k,def,max]of[['un',1,8],['kills',0],['wins',0],['hat',0,5],['col',0,4],['skulls',0],['best',0],['bestT',0],['bestR',0,5],['vol',75,100],['vvol',80,100]])if(k in save)save[k]=num(save[k],def,max);
 save.un=save.un||1;if('xp'in save&&!Number.isFinite(save.xp))delete save.xp;const u=save.up||{};save.up={w:num(u.w,0,5),l:num(u.l,0,5),s:num(u.s,0,5)};save.v=2}}}catch(e){}
 const store=()=>{try{localStorage.sw=JSON.stringify(save)}catch(e){}};
 //   name, dmg, cooldown, speed, life, mag, reload, pellets, spread
@@ -144,7 +146,7 @@ const SND={w0:[500,90,.1,1],w1:[700,120,.07,1],w2:[300,40,.25,1],w3:[1400,60,.35
 function sfx(n){const v=save.mute?0:(save.vol??75)/100,d=SND[n];if(!AC||!v||!d)return;const at=sfx.at||(sfx.at={});if(Date.now()-(at[n]||0)<70)return;at[n]=Date.now();const[a,b,t,noise]=d,now=AC.currentTime,g=AC.createGain();g.gain.setValueAtTime(.2*v,now);g.gain.exponentialRampToValueAtTime(.001,now+t);g.connect(AC.destination);let src;
 if(noise){if(!sfx.buf){sfx.buf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const c=sfx.buf.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=R()*2-1}src=AC.createBufferSource();src.buffer=sfx.buf;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(a*4,now);f.frequency.exponentialRampToValueAtTime(b*4,now+t);src.connect(f);f.connect(g)}
 else{src=AC.createOscillator();src.type='square';src.frequency.setValueAtTime(a,now);src.frequency.exponentialRampToValueAtTime(b,now+t);src.connect(g)}src.start(now);src.stop(now+t)}
-function pop(t){const e=$('#pop');e.textContent=t;e.className='';void e.offsetWidth;e.className='go'}
+function pop(t){if(/commander (arrives|rises)/.test(t)&&typeof vox=='function')vox('whoInvited');const e=$('#pop');e.textContent=t;e.className='';void e.offsetWidth;e.className='go'}
 function swap(i){const p=S.p;if(lock()<0&&i<S.guns&&i!=p.w){p.w=i;p.rl=0}}
 function ent(x,team,hp,w=0){return{x,y:100,vx:0,vy:0,team,hp,max:hp,w,ammo:W.map(a=>a[5]),cd:0,rl:0,fuel:100,a:0,g:3,face:1,dead:0,walk:0,s:1,think:0,err:0}}
 const lock=()=>!S.story&&S.wp?S.wp-1:-1;
@@ -282,6 +284,21 @@ $('#msg').textContent=(S.surv?`Wave ${S.wave} · ${S.all.filter(e=>e!=p&&!e.dead
 const x=Math.max(v.x+30,Math.min(v.x+v.width-30,e.x)),y=Math.max(v.y+v.height*.2,Math.min(v.y+v.height*.68,e.y)),a=Math.atan2(e.y-cy,e.x-cx),P=(d,o)=>[x+Math.cos(a+o)*d,y+Math.sin(a+o)*d],r=16+Math.sin(S.clock*8)*3;
 g.fillStyle(0xff1a1a).fillTriangle(...P(r,0),...P(r,2.5),...P(r,-2.5));g.lineStyle(2,0xffffff).strokeTriangle(...P(r,0),...P(r,2.5),...P(r,-2.5))}}
 if(S.cx==null||Math.abs(S.cx-p.x)>500)S.cx=p.x,S.cy=p.y-30;S.cx+=(p.x-S.cx)*.2;S.cy+=(p.y-30-S.cy)*.2;scene.cameras.main.centerOn(Math.round(S.cx),Math.round(S.cy))}
+
+// ---- VOICE: character lines (assets/voice/*.mp3). Missing files are skipped silently. See docs/VOICE.md ----
+const VOX={catch:'catchphrase',hush:'hush',oopsie:'oopsie',notToday:'not-today',broRelax:'bro-relax',favourite:'favourite',sawNothing:'you-saw-nothing',next:'hehehe-next',wrongHood:'wrong-neighbourhood',builtDifferent:'built-different',run:'runnn',whoInvited:'who-invited'};
+const VOXA={},vh=[];let vcur=null,vlast=-9,vhits=[],vlow=0;
+function voxEl(k){let a=VOXA[k];if(a===undefined){try{a=new Audio('assets/voice/'+VOX[k]+'.mp3');a.preload='auto';a.addEventListener('error',()=>{VOXA[k]=null});}catch(e){a=null}VOXA[k]=a}return a}
+function voxProbe(k,ok){const a=voxEl(k);if(!a)return;if(a.readyState>=3)return ok();a.addEventListener('canplaythrough',ok,{once:true})}
+function vox(k,force){const v=save.mute?0:(save.vvol??80)/100;if(!v||!VOX[k])return;const now=Date.now()/1e3;if(!force&&now-vlast<3.5)return;const a=voxEl(k);if(!a||a.error)return;try{if(vcur&&vcur!==a){vcur.pause();vcur.currentTime=0}a.volume=v;a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{});vcur=a;vlast=now;vh.push(k);if(vh.length>4)vh.shift()}catch(e){}}
+function voxPick(list){const f=list.filter(k=>!vh.includes(k)&&VOXA[k]!==null);return f.length?f[Math.random()*f.length|0]:null}
+function voxSay(list,p,force){if(Math.random()>p)return;const k=voxPick(list);if(k)vox(k,force)}
+{const H=hurt,ST=start,EN=end;
+hurt=function(e,d,by){const pl=S&&e==S.p,was=e.dead,h0=e.hp;H(e,d,by);if(!S)return;
+if(pl){if(e.dead&&!was){vox('oopsie',1)}else if(!e.dead&&e.hp<h0){const n=Date.now();vhits=vhits.filter(t=>n-t<2500);vhits.push(n);if(vhits.length>=3){vhits=[];voxSay(['broRelax'],.7)}else if(!vlow&&e.hp<e.max*.3){vlow=1;vox('run')}else if(h0-e.hp>=25)voxSay(['oopsie'],.35)}}
+else if(e.dead&&!was&&by==S.p){const n=by.streak|0;if(n==5)vox('builtDifferent');else if(n==3)vox('sawNothing');else voxSay(['notToday','wrongHood','favourite','next'],.28)}};
+start=function(c){ST(c);vhits=[];vlow=0;voxSay(vox.n++?['hush','catch']:['catch'],vox.n>1?.55:1,1)};vox.n=0;
+end=function(w){const was=S&&S.over;EN(w);if(S&&!was)vox(w?'builtDifferent':'broRelax',1)}}
 const boot=()=>{if(!window.Phaser)$('#m').innerHTML='<h1>Could not load the game</h1><p>Check your internet connection.</p><button onclick="location.reload()">Try again</button>';else new Phaser.Game({type:Phaser.AUTO,parent:'g',width:960,height:540,backgroundColor:'#eeeeee',
 scene:{create(){scene=this;this.bg=this.add.graphics().setScrollFactor(.25,.15);this.gfx=this.add.graphics();this.cameras.main.setBounds(0,-500,4050,1900);
 const c=this.game.canvas,fit=()=>{const g=$('#g'),d=Math.min(devicePixelRatio||1,1.5),w=g.clientWidth,h=g.clientHeight;scene.game.scale.resize(w*d,h*d);c.style.width=w+'px';c.style.height=h+'px';scene.cameras.main.setSize(w*d,h*d).setZoom(Math.min(w,h)/430*d)};fit();addEventListener('resize',fit);const at=e=>{const r=c.getBoundingClientRect();mouse.x=(e.clientX-r.left)*c.width/r.width;mouse.y=(e.clientY-r.top)*c.height/r.height};
@@ -304,9 +321,10 @@ function menu(){gate();const un=Math.min(8,save.un||1),xp=save.xp||0,lv=1+(xp/15
 const can=['w','l','s'].some(k=>(up[k]||0)<5&&(save.skulls||0)>=150*((up[k]||0)+1));
 const bt=save.bestT?` · BEST ${String(save.bestT/60|0).padStart(2,'0')}:${String(save.bestT%60).padStart(2,'0')}`:'',br=save.bestR?` · BEST ${save.bestR}/5`:'';
 const m=$('#m');m.className='hm';m.onclick=null;m.style.display='block';m.scrollTop=0;
-m.innerHTML=`<img class="hs" src="assets/scene.jpg" alt=""><div class="hh"><button class="gear" data-a="set" aria-label="Settings">⚙</button></div><img class="hl" src="assets/title.jpg" alt=""><img class="hl2" src="assets/logo2.jpg" alt=""><h1 class="sr">BLOXUP</h1><div class="hb"><button class="mb main" data-a="story"><span class="in"><b>▶ PLAY STORY</b><small>mission ${un} of 8${save.done?' · campaign complete':''}</small></span></button><button class="mb" data-a="surv"><span class="in"><b>☠ HUSH SURVIVAL</b><small>How long can you survive?${bt}</small></span></button><button class="mb" data-a="rush"><span class="in"><b>♛ BOSS RUSH</b><small>Five bosses in a row${br}</small></span></button><button class="mb" data-a="bot"><span class="in"><b>◎ BOT BATTLE</b><small>Local match vs computer bots</small></span></button><button class="mb off" disabled><span class="in"><b>ONLINE MULTIPLAYER</b><small>COMING SOON</small></span></button></div><div class="hf"><button data-a="up">UPGRADES${can?'<b>!</b>':''}</button><button data-a="out">OUTFIT</button><button data-a="rec">RECORDS</button><button data-a="set">SETTINGS</button></div>`;
-const A={story:storyMap,surv:survSetup,rush:rushSetup,bot:botSetup,up:()=>shop(),out:outfit,rec:records,set:()=>settings(0)};
-m.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{sfx('click');try{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().catch(()=>{})}catch(e){}A[b.dataset.a]()})}
+m.innerHTML=`<img class="hs" src="assets/scene.jpg" alt=""><div class="hh"><button class="gear" data-a="set" aria-label="Settings">⚙</button></div><img class="hl" src="assets/title.jpg" alt=""><img class="hl2" src="assets/logo2.jpg" alt=""><h1 class="sr">BLOXUP</h1><button class="rp" data-a="vox" hidden>🔊 HUSH!</button><div class="hb"><button class="mb main" data-a="story"><span class="in"><b>▶ PLAY STORY</b><small>mission ${un} of 8${save.done?' · campaign complete':''}</small></span></button><button class="mb" data-a="surv"><span class="in"><b>☠ HUSH SURVIVAL</b><small>How long can you survive?${bt}</small></span></button><button class="mb" data-a="rush"><span class="in"><b>♛ BOSS RUSH</b><small>Five bosses in a row${br}</small></span></button><button class="mb" data-a="bot"><span class="in"><b>◎ BOT BATTLE</b><small>Local match vs computer bots</small></span></button><button class="mb off" disabled><span class="in"><b>ONLINE MULTIPLAYER</b><small>COMING SOON</small></span></button></div><div class="hf"><button data-a="up">UPGRADES${can?'<b>!</b>':''}</button><button data-a="out">OUTFIT</button><button data-a="rec">RECORDS</button><button data-a="set">SETTINGS</button></div>`;
+const A={vox:()=>vox('catch',1),story:storyMap,surv:survSetup,rush:rushSetup,bot:botSetup,up:()=>shop(),out:outfit,rec:records,set:()=>settings(0)};
+voxProbe('catch',()=>{const r=m.querySelector('.rp');if(r)r.hidden=false});if(!menu.t){menu.t=1;m.addEventListener('pointerdown',()=>vox('catch',1),{once:true})}
+m.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(b.dataset.a!='vox')sfx('click');try{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().catch(()=>{})}catch(e){}A[b.dataset.a]()})}
 const MAPXY=[[90,390],[230,310],[120,205],[285,125],[445,175],[525,305],[660,235],[705,105]];
 function storyMap(){const m=$('#m');m.className='map';m.onclick=null;m.style.display='flex';m.innerHTML='';m.scrollTop=0;
 const pts=MAPXY.map(p=>p.join(',')).join(' ');let g='';
@@ -334,7 +352,7 @@ scr('OUTFIT',[{html:svg},g('Hat',HATN,hat,v=>save.hat=v),g('Head band',COLN,col,
 function records(){const r=(a,b)=>`<div class="rec"><span>${a}</span><b>${b}</b></div>`;
 scr('RECORDS',[{html:r('Total kills',save.kills||0)+r('Wins',save.wins||0)+r('Best bot battle kills',save.best||0)+r('Best survival time',save.bestT?String(save.bestT/60|0).padStart(2,'0')+':'+String(save.bestT%60).padStart(2,'0'):'none')+r('Boss Rush: most bosses beaten',(save.bestR||0)+' of 5')+r('Skulls',save.skulls||0)+r('Skulls earned in total',save.xp||0)+r('Missions unlocked',Math.min(8,save.un||1)+' of 8')+r('Campaign',save.done?'Complete':'In progress')}],[['Back',menu]])}
 function settings(fromPause){const g=(label,list,cur,set)=>({label,b:list.map(([t,v])=>[t,()=>{set(v);store();settings(fromPause)},0,cur===v?'on':''])});
-scr('SETTINGS',[g('Volume',[0,25,50,75,100].map(v=>[v+'%',v]),save.vol??75,v=>save.vol=v),g('Sound',[['On',0],['Muted',1]],save.mute?1:0,v=>save.mute=v),g('Screen shake',[['On',0],['Off',1]],save.still?1:0,v=>save.still=v),{b:[['RESET ALL PROGRESS',()=>resetAsk(fromPause),0,'danger']]}],[['Back',()=>fromPause?showPause():menu()]],'Settings are saved automatically.')}
+scr('SETTINGS',[g('Volume',[0,25,50,75,100].map(v=>[v+'%',v]),save.vol??75,v=>save.vol=v),g('Voice volume',[['Off',0],['25%',25],['50%',50],['75%',75],['100%',100]],save.vvol??80,v=>save.vvol=v),g('Sound',[['On',0],['Muted',1]],save.mute?1:0,v=>save.mute=v),g('Screen shake',[['On',0],['Off',1]],save.still?1:0,v=>save.still=v),{b:[['RESET ALL PROGRESS',()=>resetAsk(fromPause),0,'danger']]}],[['Back',()=>fromPause?showPause():menu()]],'Settings are saved automatically.')}
 function resetAsk(fromPause){scr('RESET PROGRESS?',[{b:[['NO, KEEP MY PROGRESS',()=>settings(fromPause),0,'big']]},{b:[['YES, ERASE EVERYTHING',()=>{try{localStorage.sw_backup=localStorage.sw||''}catch(e){}save={v:2,un:1,kills:0,wins:0,hat:0,col:0,skulls:0,xp:0,best:0,up:{w:0,l:0,s:0},vol:save.vol,mute:save.mute,still:save.still};store();menu()},0,'danger']]}],[],'This erases unlocked missions, upgrades, skulls and records. A backup copy is kept in this browser.')}
 function showPause(){scr('PAUSED',[{b:[['RESUME',resume,0,'big']]},{b:[['RESTART',()=>go({...S.cfg,i:S.i})],['SETTINGS',()=>settings(1)]]},{b:[['QUIT TO MENU',quitAsk]]}],[],S.story?`${esc(S.map[0])} · ${S.lives>1?S.lives-1+' returns left':'last return'}`:`Bot battle · ${esc(S.map[0])}`)}
 function quitAsk(){scr('LEAVE THE BATTLE?',[{b:[['KEEP PLAYING',showPause,0,'big']]},{b:[['QUIT TO MENU',menu,0,'danger']]}],[],'This run is lost. Saved skulls, upgrades and unlocks are kept.')}

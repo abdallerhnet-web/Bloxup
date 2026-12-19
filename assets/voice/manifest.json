@@ -1,0 +1,138 @@
+{
+  "character": "BLOXUP hero",
+  "status": "voice not yet selected; MP3 files not yet added",
+  "voice": {
+    "name": null,
+    "voice_id": null,
+    "model": "eleven_v4",
+    "design_model": "eleven_ttv_v4",
+    "candidates_designed": {
+      "round_1_bouncy_prankster": [
+        "ALwQ6wYFFPlTQzU98pvu",
+        "UJf7tWUL0qQDyLAhIpDG",
+        "xRZpv1E48s0y6rbirTSR"
+      ],
+      "round_2_raspy_weirdo": [
+        "MNgRKJderRspcJXq3wit",
+        "29HisOIXE5ey4o5wpyAj",
+        "Ro3Yzv7AWchNHFv9WCcB"
+      ]
+    }
+  },
+  "rules": {
+    "global_cooldown_s": 3.5,
+    "no_repeat_window": 4,
+    "volume_setting": "save.vvol (default 80)",
+    "missing_file_behaviour": "skipped silently; replay button hidden"
+  },
+  "lines": [
+    {
+      "id": "catchphrase",
+      "file": "assets/voice/catchphrase.mp3",
+      "text": "In this town, everyone is my enemy... except my weapons. Hush hush hush!",
+      "v4_prompt": "[calm, smug] In this town, [overly dramatic, drawn out] everyone is my enemy... [pause] [mischievous, excited] except my weapons! [playful, rising pitch] Hush. [higher, bouncy] Hush. [sing-song, drops low] Hush! [small odd chuckle]",
+      "triggers": "main menu replay; first mission of a session; first menu tap",
+      "generation_id": null,
+      "present": false
+    },
+    {
+      "id": "hush",
+      "file": "assets/voice/hush.mp3",
+      "text": "Hush hush hush!",
+      "v4_prompt": "[playful] Hush. [higher, bouncy] Hush. [sing-song, drops low] Hush!",
+      "triggers": "mission start (alternates with the catchphrase)",
+      "generation_id": null,
+      "present": false
+    },
+    {
+      "id": "oopsie",
+      "file": "assets/voice/oopsie.mp3",
+      "text": "Oopsie!",
+      "v4_prompt": "[sheepish, squeaky] Oopsie!",
+      "triggers": "player dies; big hit taken (35%)",
+      "generation_id": null,
+      "present": false
+    },
+    {
+      "id": "not-today",
+      "file": "assets/voice/not-today.mp3",
+      "text": "Not today!",
+      "v4_prompt": "[smug, singsong] Not today!",
+      "triggers": "kill (random pool)",
+      "generation_id": null,
+      "present": false
+    },
+    {
+      "id": "bro-relax",
+      "file": "assets/voice/bro-relax.mp3",
+      "text": "Bro, relax!",
+      "v4_prompt": "[amused, laughing] Bro, relax!",
+      "triggers": "3 hits in 2.5s (70%); mission lost",
+      "generation_id": null,
+      "present": false
+    },
+    {
+      "id": "favourite",
+      "file": "assets/voice/favourite.mp3",
+      "text": "That's my favourite!",
+      "v4_prompt": "[delighted, gleeful] That's my favourite!",
+      "triggers": "kill (random pool)",
+      "generation_id": null,
+      "present": false
+    },
+    {
+      "id": "you-saw-nothing",
+      "file": "assets/voice/you-saw-nothing.mp3",
+      "text": "You saw nothing!",
+      "v4_prompt": "[whispering, then sudden loud] You saw nothing!",
+      "triggers": "triple kill",
+      "generation_id": null,
+      "present": false
+    },
+    {
+      "id": "hehehe-next",
+      "file": "assets/voice/hehehe-next.mp3",
+      "text": "Hehehe... next!",
+      "v4_prompt": "[wicked giggle] Hehehe... [brisk] next!",
+      "triggers": "kill (random pool)",
+      "generation_id": null,
+      "present": false
+    },
+    {
+      "id": "wrong-neighbourhood",
+      "file": "assets/voice/wrong-neighbourhood.mp3",
+      "text": "Wrong neighbourhood!",
+      "v4_prompt": "[cheeky, rising] Wrong neighbourhood!",
+      "triggers": "kill (random pool)",
+      "generation_id": null,
+      "present": false
+    },
+    {
+      "id": "built-different",
+      "file": "assets/voice/built-different.mp3",
+      "text": "I'm literally built different!",
+      "v4_prompt": "[proud, cocky, cracking up] I'm literally built different!",
+      "triggers": "5-kill streak; mission won",
+      "generation_id": null,
+      "present": false
+    },
+    {
+      "id": "runnn",
+      "file": "assets/voice/runnn.mp3",
+      "text": "RUNNN!",
+      "v4_prompt": "[panicked, loud, long] RUNNN!",
+      "triggers": "health drops below 30% (once per life)",
+      "generation_id": null,
+      "present": false
+    },
+    {
+      "id": "who-invited",
+      "file": "assets/voice/who-invited.mp3",
+      "text": "Who invited this guy?!",
+      "v4_prompt": "[baffled, squeaky] Who invited this guy?!",
+      "triggers": "boss arrives",
+      "generation_id": null,
+      "present": false
+    }
+  ]
+}

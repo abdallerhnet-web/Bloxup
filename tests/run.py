@@ -134,7 +134,7 @@ with sync_playwright() as pw:
     click(pg,'OUTFIT');pg.locator('#m button',has_text='Horns').click();pg.locator('#m button',has_text='Gray').first.click()
     check('outfit choice saved',pg.evaluate('JSON.parse(localStorage.sw).hat')==5,pg.evaluate('JSON.parse(localStorage.sw)'))
     click(pg,'Back');click(pg,'RECORDS');check('records screen lists kills and campaign state','Total kills' in pg.inner_text('#m') and 'Complete' in pg.inner_text('#m'));click(pg,'Back')
-    click(pg,'SETTINGS');pg.locator('#m button',has_text='50%').click();pg.locator('#m button',has_text='Muted').click()
+    click(pg,'SETTINGS');pg.locator('#m button',has_text='50%').first.click();pg.locator('#m button',has_text='Muted').click()
     sv=pg.evaluate('JSON.parse(localStorage.sw)');check('settings saved (volume, mute)',sv['vol']==50 and sv['mute']==1,sv)
     click(pg,'RESET ALL');check('reset asks first','KEEP MY PROGRESS' in pg.inner_text('#m'));click(pg,'NO, KEEP');check('declining reset keeps progress',pg.evaluate('JSON.parse(localStorage.sw).done')==1)
     click(pg,'RESET ALL');click(pg,'YES, ERASE');sv=pg.evaluate('JSON.parse(localStorage.sw)');check('confirmed reset clears progress but keeps a backup',sv['un']==1 and sv['wins']==0 and pg.evaluate('!!localStorage.sw_backup'),sv)
