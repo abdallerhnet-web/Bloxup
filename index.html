@@ -148,7 +148,7 @@ const SND={w0:[500,90,.1,1],w1:[700,120,.07,1],w2:[300,40,.25,1],w3:[1400,60,.35
 function sfx(n){const v=save.mute?0:(save.vol??75)/100,d=SND[n];if(!AC||!v||!d)return;const at=sfx.at||(sfx.at={});if(Date.now()-(at[n]||0)<70)return;at[n]=Date.now();const[a,b,t,noise]=d,now=AC.currentTime,g=AC.createGain();g.gain.setValueAtTime(.2*v,now);g.gain.exponentialRampToValueAtTime(.001,now+t);g.connect(AC.destination);let src;
 if(noise){if(!sfx.buf){sfx.buf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const c=sfx.buf.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=R()*2-1}src=AC.createBufferSource();src.buffer=sfx.buf;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(a*4,now);f.frequency.exponentialRampToValueAtTime(b*4,now+t);src.connect(f);f.connect(g)}
 else{src=AC.createOscillator();src.type='square';src.frequency.setValueAtTime(a,now);src.frequency.exponentialRampToValueAtTime(b,now+t);src.connect(g)}src.start(now);src.stop(now+t)}
-function pop(t){if(/commander (arrives|rises)/.test(t)&&typeof vox=='function')vox('whoInvited');const e=$('#pop');e.textContent=t;e.className='';void e.offsetWidth;e.className='go'}
+function pop(t){if(/commander (arrives|rises)/.test(t)&&typeof vox=='function')voxSay('signature',.5);const e=$('#pop');e.textContent=t;e.className='';void e.offsetWidth;e.className='go'}
 function swap(i){const p=S.p;if(lock()<0&&i<S.guns&&i!=p.w){p.w=i;p.rl=0}}
 function ent(x,team,hp,w=0){return{x,y:100,vx:0,vy:0,team,hp,max:hp,w,ammo:W.map(a=>a[5]),cd:0,rl:0,fuel:100,a:0,g:3,face:1,dead:0,walk:0,s:1,think:0,err:0}}
 const lock=()=>!S.story&&S.wp?S.wp-1:-1;
@@ -287,20 +287,35 @@ const x=Math.max(v.x+30,Math.min(v.x+v.width-30,e.x)),y=Math.max(v.y+v.height*.2
 g.fillStyle(0xff1a1a).fillTriangle(...P(r,0),...P(r,2.5),...P(r,-2.5));g.lineStyle(2,0xffffff).strokeTriangle(...P(r,0),...P(r,2.5),...P(r,-2.5))}}
 if(S.cx==null||Math.abs(S.cx-p.x)>500)S.cx=p.x,S.cy=p.y-30;S.cx+=(p.x-S.cx)*.2;S.cy+=(p.y-30-S.cy)*.2;scene.cameras.main.centerOn(Math.round(S.cx),Math.round(S.cy))}
 
-// ---- VOICE: character lines (assets/voice/*.mp3). Missing files are skipped silently. See docs/VOICE.md ----
-const VOX={catch:'catchphrase',hush:'hush',oopsie:'oopsie',notToday:'not-today',broRelax:'bro-relax',favourite:'favourite',sawNothing:'you-saw-nothing',next:'hehehe-next',wrongHood:'wrong-neighbourhood',builtDifferent:'built-different',run:'runnn',whoInvited:'who-invited'};
-const VOXA={},vh=[];let vcur=null,vlast=-9,vhits=[],vlow=0;
-function voxEl(k){let a=VOXA[k];if(a===undefined){try{a=new Audio('assets/voice/'+VOX[k]+'.mp3');a.preload='auto';a.addEventListener('error',()=>{VOXA[k]=null});}catch(e){a=null}VOXA[k]=a}return a}
+// ---- VOICE: THE LITTLE MENACE (assets/voice/menace_*.mp3). Missing/failed files are skipped silently. See docs/VOICE.md ----
+// id: [file, priority 1-3, cooldown seconds]. Priority 3 lines wait for the current clip to end; the rest are dropped if one is playing.
+const VOX={signature:['menace_hush_signature',3,90],spotted:['menace_enemy_spotted',1,15],kill:['menace_kill',2,6],surprise:['menace_surprise',1,0],eliminated:['menace_eliminated',3,3],victory:['menace_victory',3,0],chat:['menace_chat_reaction',2,45],random:['menace_random',1,30]};
+const VOXA={},vlastK={};let vcur=null,vend=0,vq=null,vlow=0;
+function voxEl(k){let a=VOXA[k];if(a===undefined){try{a=new Audio('assets/voice/'+VOX[k][0]+'.mp3');a.preload='auto';a.addEventListener('error',()=>{VOXA[k]=null})}catch(e){a=null}VOXA[k]=a}return a}
+function voxPreload(){for(const k in VOX)voxEl(k)}
 function voxProbe(k,ok){const a=voxEl(k);if(!a)return;if(a.readyState>=3)return ok();a.addEventListener('canplaythrough',ok,{once:true})}
-function vox(k,force){const v=save.mute?0:(save.vvol??80)/100;if(!v||!VOX[k])return;const now=Date.now()/1e3;if(!force&&now-vlast<3.5)return;const a=voxEl(k);if(!a||a.error)return;try{if(vcur&&vcur!==a){vcur.pause();vcur.currentTime=0}a.volume=v;a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{});vcur=a;vlast=now;vh.push(k);if(vh.length>4)vh.shift()}catch(e){}}
-function voxPick(list){const f=list.filter(k=>!vh.includes(k)&&VOXA[k]!==null);return f.length?f[Math.random()*f.length|0]:null}
-function voxSay(list,p,force){if(Math.random()>p)return;const k=voxPick(list);if(k)vox(k,force)}
-{const H=hurt,ST=start,EN=end;
-hurt=function(e,d,by){const pl=S&&e==S.p,was=e.dead,h0=e.hp;H(e,d,by);if(!S)return;
-if(pl){if(e.dead&&!was){vox('oopsie',1)}else if(!e.dead&&e.hp<h0){const n=Date.now();vhits=vhits.filter(t=>n-t<2500);vhits.push(n);if(vhits.length>=3){vhits=[];voxSay(['broRelax'],.7)}else if(!vlow&&e.hp<e.max*.3){vlow=1;vox('run')}else if(h0-e.hp>=25)voxSay(['oopsie'],.35)}}
-else if(e.dead&&!was&&by==S.p){const n=by.streak|0;if(n==5)vox('builtDifferent');else if(n==3)vox('sawNothing');else voxSay(['notToday','wrongHood','favourite','next'],.28)}};
-start=function(c){ST(c);vhits=[];vlow=0;voxSay(vox.n++?['hush','catch']:['catch'],vox.n>1?.55:1,1)};vox.n=0;
-end=function(w){const was=S&&S.over;EN(w);if(S&&!was)vox(S.won?'builtDifferent':'broRelax',1)}}
+function voxBusy(){return !!vcur&&!vcur.paused&&!vcur.ended}
+// force: 1 = ignore cooldowns (still never overlaps), 2 = menu replay (may cut off the current clip)
+function vox(k,force){const d=VOX[k];if(!d)return;const v=save.mute?0:(save.vvol??80)/100;if(!v)return;const now=Date.now()/1e3;
+if(!force&&now-(vlastK[k]??-1e9)<d[2]*(.85+Math.random()*.3))return;
+const a=voxEl(k);if(!a||a.error)return;
+if(voxBusy()&&force!=2){if(d[1]>=3)vq={k,t:now};return}
+if(!force&&d[1]<3&&now-vend<2)return;
+try{if(vcur&&force==2){vcur.pause();vcur.currentTime=0}a.volume=v;a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{});vcur=a;vlastK[k]=now;
+a.onended=()=>{vend=Date.now()/1e3;if(vq&&vend-vq.t<3){const q=vq.k;vq=null;vox(q,1)}}}catch(e){}}
+function voxSay(k,p,force){if(Math.random()<=p)vox(k,force)}
+{const H=hurt,ST=start,EN=end,SP=step;
+hurt=function(e,d,by){const pl=S&&e==S.p,was=e.dead;H(e,d,by);if(!S)return;
+if(pl){if(e.dead&&!was)vox('eliminated')}
+else if(e.dead&&!was&&by==S.p){const n=by.streak|0;if(n==5)voxSay('signature',.5);else if(n==3)voxSay('chat',.6);else voxSay('kill',.4)}};
+start=function(c){ST(c);vq=null;vox('surprise',1)};
+step=function(dt){SP(dt);if(!S||S.over||S.paused)return;const p=S.p;
+S.vt=(S.vt||0)+dt;if(S.vt<.4)return;S.vt=0;
+const w=scene.cameras.main.worldView,x0=w.x+40,x1=w.x+w.width-40;let spot=0,near=0;
+for(const e of S.all){if(e==p||e.dead)continue;if(Math.abs(e.x-p.x)<600)near++;if(!e.seen&&e.x>x0&&e.x<x1){e.seen=1;if(S.clock>3)spot=1}}
+if(spot)voxSay('spotted',.6);
+S.vq=near?0:(S.vq||0)+.4;if(S.vq>25){S.vq=0;voxSay('random',.5)}};
+end=function(w){const was=S&&S.over;EN(w);if(S&&!was&&S.won)vox('victory',1)}}
 const boot=()=>{if(!window.Phaser)$('#m').innerHTML='<h1>Could not load the game</h1><p>Check your internet connection.</p><button onclick="location.reload()">Try again</button>';else new Phaser.Game({type:Phaser.AUTO,parent:'g',width:960,height:540,backgroundColor:'#eeeeee',
 scene:{create(){scene=this;this.bg=this.add.graphics().setScrollFactor(.25,.15);this.gfx=this.add.graphics();this.cameras.main.setBounds(0,-500,4050,1900);
 const c=this.game.canvas,fit=()=>{const g=$('#g'),d=Math.min(devicePixelRatio||1,1.5),w=g.clientWidth,h=g.clientHeight;scene.game.scale.resize(w*d,h*d);c.style.width=w+'px';c.style.height=h+'px';scene.cameras.main.setSize(w*d,h*d).setZoom(Math.min(w,h)/430*d)};fit();addEventListener('resize',fit);const at=e=>{const r=c.getBoundingClientRect();mouse.x=(e.clientX-r.left)*c.width/r.width;mouse.y=(e.clientY-r.top)*c.height/r.height};
@@ -324,8 +339,8 @@ const can=['w','l','s'].some(k=>(up[k]||0)<5&&(save.skulls||0)>=150*((up[k]||0)+
 const bt=save.bestT?` · BEST ${String(save.bestT/60|0).padStart(2,'0')}:${String(save.bestT%60).padStart(2,'0')}`:'',br=save.bestR?` · BEST ${save.bestR}/5`:'';
 const m=$('#m');m.className='hm';m.onclick=null;m.style.display='block';m.scrollTop=0;
 m.innerHTML=`<img class="hs" src="assets/scene.jpg" alt=""><div class="hh"><button class="gear" data-a="set" aria-label="Settings">⚙</button></div><img class="hl" src="assets/title.jpg" alt=""><img class="hl2" src="assets/logo2.jpg" alt=""><h1 class="sr">BLOXUP</h1><button class="rp" data-a="vox" hidden>🔊 HUSH!</button><div class="hb"><button class="mb main" data-a="story"><span class="in"><b>▶ PLAY STORY</b><small>mission ${un} of 8${save.done?' · campaign complete':''}</small></span></button><button class="mb" data-a="surv"><span class="in"><b>☠ HUSH SURVIVAL</b><small>How long can you survive?${bt}</small></span></button><button class="mb" data-a="rush"><span class="in"><b>♛ BOSS RUSH</b><small>Five bosses in a row${br}</small></span></button><button class="mb" data-a="bot"><span class="in"><b>◎ BOT BATTLE</b><small>Local match vs computer bots</small></span></button><button class="mb off" disabled><span class="in"><b>ONLINE MULTIPLAYER</b><small>COMING SOON</small></span></button></div><div class="hf"><button data-a="up">UPGRADES${can?'<b>!</b>':''}</button><button data-a="out">OUTFIT</button><button data-a="rec">RECORDS</button><button data-a="set">SETTINGS</button></div>`;
-const A={vox:()=>vox('catch',1),story:storyMap,surv:survSetup,rush:rushSetup,bot:botSetup,up:()=>shop(),out:outfit,rec:records,set:()=>settings(0)};
-voxProbe('catch',()=>{const r=m.querySelector('.rp');if(r)r.hidden=false});if(!menu.t){menu.t=1;m.addEventListener('pointerdown',()=>vox('catch',1),{once:true})}
+const A={vox:()=>vox('signature',2),story:storyMap,surv:survSetup,rush:rushSetup,bot:botSetup,up:()=>shop(),out:outfit,rec:records,set:()=>settings(0)};
+voxPreload();voxProbe('signature',()=>{const r=m.querySelector('.rp');if(r)r.hidden=false});
 m.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(b.dataset.a!='vox')sfx('click');try{const d=document.documentElement;if(touch&&!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().catch(()=>{})}catch(e){}A[b.dataset.a]()})}
 const MAPXY=[[90,390],[230,310],[120,205],[285,125],[445,175],[525,305],[660,235],[705,105]];
 function storyMap(){const m=$('#m');m.className='map';m.onclick=null;m.style.display='flex';m.innerHTML='';m.scrollTop=0;

@@ -26,7 +26,7 @@ python3 tests/soak.py
 
 ## Desktop controls
 Mouse = aim, left click = fire. A/D move, W fly, Space boost, S drop, G grenade, F shield, R reload, 1-7 or Q/scroll = swap weapon, E = exit vehicle, Esc/P = pause. Touch controls hide automatically when a mouse is used.
-Tests: `python3 tests/desktop.py` (mouse/keyboard logic), `tests/voice.py`, `tests/run.py`, `tests/soak.py`.
+Tests: `tests/run.py`, `tests/soak.py`, `tests/desktop.py`, `tests/voice.py`.
 
 ## Credits and licences
 - Game engine: [Phaser 3.80.1](https://phaser.io), MIT licence, loaded from jsDelivr.
