@@ -31,3 +31,6 @@ python3 tests/soak.py
 - Menu artwork (`assets/*.jpg`) was generated with ChatGPT image generation by the project owner (AI-generated).
 - Character voice lines (when added) are generated with ElevenLabs from an original designed voice.
 - Full audit: `docs/ASSET_AUDIT.md`.
+
+## Copyright
+© 2026 Hush Hush. All rights reserved. Third-party parts (Phaser, Barlow Condensed) keep their own licences, listed above.
