@@ -29,5 +29,12 @@ with sync_playwright() as pw:
     pg.keyboard.press('Escape');pg.locator('#m button',has_text='HOW TO PLAY').click();check('pause: opens how to play',pg.locator('#m h1',has_text='HOW TO PLAY').count()==1 and pg.evaluate('S.paused')==1)
     pg.locator('#m button',has_text='Back').click();check('pause: Back returns to the pause menu, still paused',pg.locator('#m h1',has_text='PAUSED').count()==1 and pg.evaluate('S.paused')==1)
     pg.locator('#m button',has_text='RESUME').click();check('pause: game resumes',pg.evaluate('!S.paused'))
+    # first-run guide
+    pg=page(b,390,844,True);pg.locator('#m [data-a=story]').click()
+    check('first PLAY STORY tap opens the guide, not the map',pg.locator('#m h1',has_text='HOW TO PLAY').count()==1 and pg.locator('g.nd').count()==0)
+    check('guide has a START PLAYING button',pg.locator('#m button',has_text='START PLAYING').count()==1)
+    pg.locator('#m button',has_text='START PLAYING').click();check('START PLAYING opens the mission map',pg.locator('g.nd').count()==8)
+    pg.evaluate('menu()');pg.locator('#m [data-a=story]').click();check('second PLAY STORY tap goes straight to the map',pg.locator('g.nd').count()==8)
+    pg.reload();pg.wait_for_timeout(400);pg.locator('#m [data-a=story]').click();check('after a reload the guide stays dismissed',pg.locator('g.nd').count()==8)
     check('no JS errors',not errs,errs)
 print(f'{sum(res)}/{len(res)} passed');raise SystemExit(0 if all(res) else 1)

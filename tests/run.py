@@ -38,6 +38,8 @@ with sync_playwright() as pw:
     check('menu: has Hush Survival, Boss Rush; bot battle labelled local','HUSH SURVIVAL' in txt and 'BOSS RUSH' in txt and 'local' in txt.lower(),txt[:200])
     # ---------- story map: locking ----------
     click(pg,'STORY')
+    check('first PLAY STORY tap shows the how-to-play guide once','HOW TO PLAY' in pg.inner_text('#m') and pg.evaluate('save.seenHow')==1)
+    click(pg,'START PLAYING')
     lk=pg.evaluate('[...document.querySelectorAll("g.nd")].map(g=>g.dataset.lock)')
     check('story map: 8 nodes, mission 1 open, 2-8 locked',lk==['0']+['1']*7,lk)
     pg.locator('g.nd[data-i="1"]').click(force=True);pg.wait_for_timeout(60);check('story map: tapping a locked mission does nothing','MISSION MAP' in pg.inner_text('#m'))

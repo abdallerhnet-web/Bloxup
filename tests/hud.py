@@ -11,7 +11,7 @@ with sync_playwright() as pw:
         pg.route('**/*',lambda r:r.fulfill(body=STUB,content_type='application/javascript') if 'phaser' in r.request.url else (r.continue_() if r.request.url.startswith('file:') else r.abort()))
         pg.goto(URL);pg.wait_for_timeout(400)
         if zoom!=1:pg.add_style_tag(content=f'#h,#msg{{zoom:{zoom}}}')
-        pg.locator('#m button',has_text='PLAY STORY').first.click();pg.wait_for_timeout(100)
+        pg.locator('#m button',has_text='PLAY STORY').first.click();pg.wait_for_timeout(100);pg.locator('#m button',has_text='START PLAYING').click();pg.wait_for_timeout(100)
         pg.locator('g.nd[data-i="0"]').first.click(force=True);pg.wait_for_timeout(100)
         pg.locator('#m button',has_text='START').first.click();pg.evaluate('__tick(10,16)')
         r=pg.evaluate("(()=>{const h=$('#h').getBoundingClientRect(),m=$('#msg').getBoundingClientRect();return {hb:h.bottom,mt:m.top,txt:$('#msg').textContent}})()")
